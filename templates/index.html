@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CaesarCipher &mdash; Cryptography Suite</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" referrerpolicy="no-referrer">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" referrerpolicy="no-referrer">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="glow-bg glow-1"></div>
+    <div class="glow-bg glow-2"></div>
+
+    <div class="app-wrapper">
+        <header class="app-header">
+            <div class="logo-area">
+                <div class="logo-icon">
+                    <i class="fa-solid fa-shield-halved"></i>
+                </div>
+                <div>
+                    <h1 class="logo-title">Caesar<span class="badge-pro">Cipher</span></h1>
+                    <p class="logo-subtitle">Interactive Cryptography &amp; Code-Breaking Suite</p>
+                </div>
+            </div>
+
+            <div class="header-right">
+                <nav class="nav-tabs" role="tablist" aria-label="Main sections">
+                    <button class="tab-btn active" data-tab="workstation" id="tab-btn-workstation" role="tab" aria-selected="true">
+                        <i class="fa-solid fa-sliders"></i> <span>Workstation</span>
+                    </button>
+                    <button class="tab-btn" data-tab="cracker" id="tab-btn-cracker" role="tab" aria-selected="false">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i> <span>Smart Cracker</span>
+                    </button>
+                    <button class="tab-btn" data-tab="frequency" id="tab-btn-frequency" role="tab" aria-selected="false">
+                        <i class="fa-solid fa-chart-column"></i> <span>Frequency</span>
+                    </button>
+                    <button class="tab-btn" data-tab="docs" id="tab-btn-docs" role="tab" aria-selected="false">
+                        <i class="fa-solid fa-book-open"></i> <span>Learn</span>
+                    </button>
+                </nav>
+
+                <div class="header-utilities">
+                    <button type="button" class="icon-btn" id="btn-theme-toggle" title="Switch Light / Dark theme" aria-label="Toggle color theme">
+                        <i class="fa-solid fa-sun"></i>
+                    </button>
+                    <button type="button" class="icon-btn" id="btn-help-modal" title="Quick Guide &amp; Keyboard Shortcuts" aria-label="Open quick guide">
+                        <i class="fa-solid fa-circle-question"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <div id="quick-tip-banner" class="quick-tip-banner">
+            <div class="quick-tip-content">
+                <span class="tip-pill"><i class="fa-solid fa-sparkles"></i> Quick Start</span>
+                <span>Type or drop a <code>.txt</code> file below, <strong>drag the rotary wheel</strong> or slide the shift key, and watch your secret message transform live. Got an unknown code? Click <strong>Auto-Crack</strong>!</span>
+            </div>
+            <button type="button" class="tip-close-btn" id="btn-dismiss-tip" aria-label="Dismiss tip">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <main class="main-container">
+            <section id="tab-workstation" class="tab-pane active" role="tabpanel">
+                <div class="workstation-grid">
+                    <div class="card glass-panel config-panel">
+                        <div class="card-header">
+                            <i class="fa-solid fa-gear"></i>
+                            <h2>Cipher Settings</h2>
+                        </div>
+
+                        <div class="control-group">
+                            <label for="cipher-type">Cipher Algorithm</label>
+                            <div class="custom-select-wrapper">
+                                <select id="cipher-type" class="form-control">
+                                    <option value="caesar" selected>Caesar Cipher (Shift)</option>
+                                    <option value="rot13">ROT13 (Fixed 13-Shift)</option>
+                                    <option value="atbash">Atbash Cipher (Mirror)</option>
+                                    <option value="vigenere">Vigenère Cipher (Keyword)</option>
+                                </select>
+                            </div>
+                            <p class="field-hint" id="algorithm-hint">Shifts every letter forward or backward by a fixed number (1–25). Great for classic secret codes.</p>
+                        </div>
+
+                        <div class="control-group">
+                            <label>Mode</label>
+                            <div class="mode-toggle-group">
+                                <button type="button" class="mode-btn active" data-mode="encrypt" id="btn-mode-encrypt" title="Turn readable text into secret code">
+                                    <i class="fa-solid fa-lock"></i> Encrypt
+                                </button>
+                                <button type="button" class="mode-btn" data-mode="decrypt" id="btn-mode-decrypt" title="Turn secret code back into readable text">
+                                    <i class="fa-solid fa-lock-open"></i> Decrypt
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="caesar-controls" class="dynamic-control-group">
+                            <div class="label-with-val">
+                                <label for="shift-slider">Shift Key (n)</label>
+                                <div class="val-actions">
+                                    <button type="button" class="mini-icon-btn" id="btn-random-shift" title="Pick a random shift (1–25)">
+                                        <i class="fa-solid fa-shuffle"></i>
+                                    </button>
+                                    <span class="val-badge" id="shift-val-badge">3</span>
+                                </div>
+                            </div>
+
+                            <div class="slider-row">
+                                <button type="button" class="btn-nudge" id="btn-shift-minus" title="Decrease shift by 1">-1</button>
+                                <input type="range" id="shift-slider" min="1" max="25" value="3" class="custom-slider" aria-label="Caesar shift key">
+                                <button type="button" class="btn-nudge" id="btn-shift-plus" title="Increase shift by 1">+1</button>
+                            </div>
+
+                            <div class="quick-shifts">
+                                <button type="button" class="quick-chip" data-shift="1">+1 (A→B)</button>
+                                <button type="button" class="quick-chip active" data-shift="3">+3 (Caesar)</button>
+                                <button type="button" class="quick-chip" data-shift="13">+13 (ROT13)</button>
+                                <button type="button" class="quick-chip" data-shift="25">+25 (-1)</button>
+                            </div>
+                        </div>
+
+                        <div id="vigenere-controls" class="dynamic-control-group hidden">
+                            <label for="vigenere-key">Secret Keyword</label>
+                            <div class="input-with-icon">
+                                <i class="fa-solid fa-key"></i>
+                                <input type="text" id="vigenere-key" class="form-control" placeholder="e.g. LEMON" value="CIPHER" maxlength="64">
+                            </div>
+                            <div class="vigenere-key-preview" id="vigenere-key-preview">Key shifts: C(+2) I(+8) P(+15) H(+7) E(+4) R(+17)</div>
+                            <div class="quick-shifts" style="margin-top:8px;">
+                                <button type="button" class="quick-vkey-chip" data-vkey="CIPHER">CIPHER</button>
+                                <button type="button" class="quick-vkey-chip" data-vkey="LEMON">LEMON</button>
+                                <button type="button" class="quick-vkey-chip" data-vkey="SECRET">SECRET</button>
+                                <button type="button" class="quick-vkey-chip" data-vkey="ENIGMA">ENIGMA</button>
+                            </div>
+                        </div>
+
+                        <div class="control-group switch-group" id="digits-switch-group">
+                            <label class="switch-label" for="toggle-digits">
+                                <span>
+                                    Shift Numbers (0-9)
+                                    <small class="switch-subtext">Also shifts digits, e.g. 4 → 7</small>
+                                </span>
+                                <input type="checkbox" id="toggle-digits" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+
+                        <div class="control-group">
+                            <label for="sample-presets">Sample Presets</label>
+                            <select id="sample-presets" class="form-control">
+                                <option value="" disabled selected>Load sample message...</option>
+                                <option value="caesar_quote">Caesar: Veni, vidi, vici</option>
+                                <option value="pangram">The quick brown fox jumps over the lazy dog</option>
+                                <option value="classified">TOP SECRET: Operation Nightfall (with digits)</option>
+                                <option value="rome_history">Experience is the teacher of all things. - Julius Caesar</option>
+                                <option value="puzzle_mystery">Mystery Puzzle (Try Decrypting with Shift 11!)</option>
+                            </select>
+                        </div>
+
+                        <div class="wheel-widget-container">
+                            <div class="wheel-widget-header">
+                                <span class="wheel-title"><i class="fa-solid fa-circle-nodes"></i> Interactive Cipher Disk</span>
+                                <span class="wheel-mapping-preview" id="wheel-mapping-preview">A → D</span>
+                            </div>
+                            <div class="canvas-wrapper">
+                                <canvas id="cipher-wheel-canvas" width="270" height="270" title="Drag inner ring to rotate shift, or click any letter to inspect"></canvas>
+                            </div>
+                            <div class="wheel-legend">
+                                <span><span class="legend-dot outer-dot"></span>Outer: Input</span>
+                                <span><span class="legend-dot inner-dot"></span>Inner: Output</span>
+                            </div>
+                            <p class="wheel-helper-text" id="wheel-helper-text">Drag the inner green ring to rotate • Click any letter to trace</p>
+                        </div>
+                    </div>
+
+                    <div class="editor-area">
+                        <div class="card glass-panel mapping-strip-card">
+                            <div class="mapping-strip-header">
+                                <span class="mapping-strip-title">
+                                    <i class="fa-solid fa-table-cells"></i> Live Alphabet Map
+                                    <span class="mapping-sublabel" id="mapping-strip-subtitle">(Hover or click any letter to trace on wheel)</span>
+                                </span>
+                                <span class="mapping-focus-badge" id="mapping-focus-badge">A → D</span>
+                            </div>
+                            <div class="alphabet-strip" id="alphabet-strip" role="list" aria-label="Interactive alphabet substitution map"></div>
+                        </div>
+
+                        <div class="card glass-panel editor-card" id="input-dropzone">
+                            <div class="editor-header">
+                                <div class="editor-title-group">
+                                    <span class="editor-tag tag-input" id="input-mode-badge"><i class="fa-solid fa-pen-nib"></i> Plaintext Input</span>
+                                    <span class="char-count" id="input-char-count">0 chars • 0 words</span>
+                                </div>
+                                <div class="editor-actions">
+                                    <button type="button" class="action-btn" id="btn-crack-input" title="Don't know the shift? Send this input to Smart Cracker">
+                                        <i class="fa-solid fa-magnifying-glass-chart"></i> Auto-Crack
+                                    </button>
+                                    <button type="button" class="action-btn" id="btn-paste" title="Paste from clipboard"><i class="fa-solid fa-paste"></i> Paste</button>
+                                    <button type="button" class="action-btn" id="btn-clear" title="Clear input text"><i class="fa-solid fa-trash-can"></i> Clear</button>
+                                    <label class="action-btn file-upload-btn" title="Upload a .txt file (or drag &amp; drop onto box)">
+                                        <i class="fa-solid fa-upload"></i> Upload
+                                        <input type="file" id="file-upload" accept=".txt,.text" style="display:none;">
+                                    </label>
+                                </div>
+                            </div>
+                            <textarea id="input-text" class="cipher-textarea" placeholder="Type, paste, or drag &amp; drop a .txt file here..." spellcheck="false" maxlength="100000">Experience is the teacher of all things. - Julius Caesar (44 BC)</textarea>
+                            <div class="drop-overlay hidden" id="drop-overlay">
+                                <i class="fa-solid fa-file-arrow-up"></i>
+                                <span>Drop .txt file to load message</span>
+                            </div>
+                        </div>
+
+                        <div class="middle-action-bar">
+                            <button type="button" class="btn-swap" id="btn-swap" title="Move result back to input and flip Encrypt/Decrypt">
+                                <i class="fa-solid fa-arrow-down-up-across-line"></i> Swap Input &harr; Output
+                            </button>
+                            <button type="button" class="btn-quick-crack" id="btn-quick-crack" title="Test cracking the current message in Smart Cracker">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i> Crack with Smart Analyzer
+                            </button>
+                        </div>
+
+                        <div class="card glass-panel editor-card output-card">
+                            <div class="editor-header">
+                                <div class="editor-title-group">
+                                    <span class="editor-tag tag-output" id="output-mode-badge"><i class="fa-solid fa-shield-cat"></i> Encrypted Result</span>
+                                    <span class="char-count" id="output-char-count">0 chars • 0 words</span>
+                                </div>
+                                <div class="editor-actions">
+                                    <button type="button" class="action-btn" id="btn-toggle-steps" title="See character-by-character transformation">
+                                        <i class="fa-solid fa-shoe-prints"></i> Step-by-Step
+                                    </button>
+                                    <button type="button" class="action-btn" id="btn-share-link" title="Copy a shareable link with this message">
+                                        <i class="fa-solid fa-share-nodes"></i> Share
+                                    </button>
+                                    <button type="button" class="action-btn btn-accent" id="btn-copy"><i class="fa-solid fa-copy"></i> Copy</button>
+                                    <button type="button" class="action-btn" id="btn-download"><i class="fa-solid fa-download"></i> Export .txt</button>
+                                </div>
+                            </div>
+                            <textarea id="output-text" class="cipher-textarea result-textarea" readonly placeholder="Result will appear here..."></textarea>
+
+                            <div id="step-breakdown-panel" class="step-breakdown-panel hidden">
+                                <div class="step-breakdown-header">
+                                    <span><i class="fa-solid fa-microscope"></i> Character-by-Character Breakdown <small>(click or hover any tile)</small></span>
+                                    <span id="step-breakdown-info" class="step-breakdown-info"></span>
+                                </div>
+                                <div id="step-breakdown-chips" class="step-breakdown-chips"></div>
+                            </div>
+
+                            <div class="shift-summary-bar" id="shift-summary-bar">
+                                <span><i class="fa-solid fa-info-circle"></i> Shift: <strong>+3</strong> | Digits Shifted: <strong>Yes</strong> | Algorithm: <strong>Caesar</strong></span>
+                            </div>
+                        </div>
+
+                        <div class="card glass-panel history-card" id="history-card">
+                            <div class="history-header">
+                                <span><i class="fa-solid fa-clock-rotate-left"></i> Recent Activity</span>
+                                <div class="history-actions">
+                                    <button type="button" class="action-btn btn-sm" id="btn-save-snapshot" title="Save current result to recent history">
+                                        <i class="fa-solid fa-bookmark"></i> Save Snapshot
+                                    </button>
+                                    <button type="button" class="action-btn btn-sm" id="btn-clear-history" title="Clear saved history">
+                                        <i class="fa-solid fa-broom"></i> Clear
+                                    </button>
+                                </div>
+                            </div>
+                            <div id="history-list" class="history-list">
+                                <span class="history-empty">No saved snapshots yet. Click "Save Snapshot" or copy/swap to keep a quick restore point.</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="tab-cracker" class="tab-pane" role="tabpanel">
+                <div class="cracker-layout">
+                    <div class="card glass-panel cracker-input-card">
+                        <div class="card-header">
+                            <i class="fa-solid fa-fingerprint"></i>
+                            <h2>Chi-Squared (&chi;&sup2;) Statistical Cracker</h2>
+                        </div>
+                        <p class="cracker-desc">
+                            Got a secret Caesar message without the key? Paste it below to automatically test all 25 shifts using English letter frequencies and common word detection.
+                        </p>
+
+                        <div class="control-group">
+                            <div class="cracker-input-toolbar">
+                                <label for="cracker-input" style="margin-bottom:0;">Ciphertext to Crack</label>
+                                <div class="editor-actions">
+                                    <button type="button" class="action-btn btn-sm" id="btn-cracker-paste"><i class="fa-solid fa-paste"></i> Paste</button>
+                                    <button type="button" class="action-btn btn-sm" id="btn-cracker-clear"><i class="fa-solid fa-trash-can"></i> Clear</button>
+                                </div>
+                            </div>
+                            <textarea id="cracker-input" class="cipher-textarea" rows="4" placeholder="Enter encrypted ciphertext to crack... e.g. Khoor Zruog!" maxlength="100000"></textarea>
+                        </div>
+
+                        <div class="cracker-actions-row">
+                            <button type="button" class="btn-primary" id="btn-run-cracker">
+                                <i class="fa-solid fa-bolt"></i> Crack Ciphertext Now
+                            </button>
+                            <button type="button" class="action-btn" id="btn-load-sample-encrypted">
+                                <i class="fa-solid fa-dice"></i> Load Encrypted Sample
+                            </button>
+                            <label class="inline-switch" for="cracker-shift-digits">
+                                <input type="checkbox" id="cracker-shift-digits" checked>
+                                <span>Also unshift numbers (0-9)</span>
+                            </label>
+                            <label class="inline-switch" for="cracker-live-mode">
+                                <input type="checkbox" id="cracker-live-mode">
+                                <span>Crack as I type</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div id="top-match-banner" class="top-match-card glass-panel hidden">
+                        <div class="top-match-badge"><i class="fa-solid fa-trophy"></i> Best Match Identified</div>
+                        <div class="top-match-body">
+                            <div class="top-match-stats">
+                                <div class="stat-box">
+                                    <span class="stat-label">Identified Shift</span>
+                                    <span class="stat-value" id="top-shift-val">-</span>
+                                </div>
+                                <div class="stat-box">
+                                    <span class="stat-label">Confidence</span>
+                                    <span class="stat-value text-emerald" id="top-confidence-val">-%</span>
+                                </div>
+                                <div class="stat-box">
+                                    <span class="stat-label">&chi;&sup2; Score</span>
+                                    <span class="stat-value" id="top-chi-val">-</span>
+                                </div>
+                                <div class="stat-box">
+                                    <span class="stat-label">Dictionary Words</span>
+                                    <span class="stat-value" id="top-words-val">-</span>
+                                </div>
+                            </div>
+                            <div class="top-match-preview">
+                                <label>Decrypted Plaintext Preview (matched English words highlighted):</label>
+                                <div class="preview-box" id="top-decrypted-text"></div>
+                                <div class="top-match-actions">
+                                    <button type="button" class="btn-accent action-btn" id="btn-apply-best">
+                                        <i class="fa-solid fa-arrow-right-to-bracket"></i> Open in Workstation
+                                    </button>
+                                    <button type="button" class="action-btn" id="btn-copy-best">
+                                        <i class="fa-solid fa-copy"></i> Copy Plaintext
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card glass-panel">
+                        <div class="candidates-header-bar">
+                            <div class="card-header" style="margin-bottom:0;">
+                                <i class="fa-solid fa-list-ol"></i>
+                                <h2>All 25 Shift Candidates</h2>
+                            </div>
+                            <div class="candidate-filter-box">
+                                <i class="fa-solid fa-magnifying-glass"></i>
+                                <input type="text" id="candidate-search" class="form-control filter-input" placeholder="Filter by text or shift..." maxlength="100">
+                            </div>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="candidates-table" id="candidates-table">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 70px;">Rank</th>
+                                        <th style="width: 100px;">Shift</th>
+                                        <th style="width: 150px;">Confidence</th>
+                                        <th>Decrypted Candidate Text <small style="font-weight:400; text-transform:none;">(click row to expand)</small></th>
+                                        <th style="width: 110px;">&chi;&sup2; Score</th>
+                                        <th style="width: 140px;">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="candidates-tbody">
+                                    <tr>
+                                        <td colspan="6" class="text-center empty-state">Enter ciphertext and click "Crack Ciphertext Now" (or load a sample).</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="tab-frequency" class="tab-pane" role="tabpanel">
+                <div class="freq-layout">
+                    <div class="card glass-panel">
+                        <div class="freq-header-row">
+                            <div>
+                                <div class="card-header" style="margin-bottom:6px;">
+                                    <i class="fa-solid fa-chart-simple"></i>
+                                    <h2>Interactive Letter Frequency Comparison (A-Z)</h2>
+                                </div>
+                                <p class="freq-desc">
+                                    Compare message distribution (<span class="freq-legend-active">Cyan Bars</span>) against standard English (<span class="freq-legend-ref">Purple Bars</span>). <strong>Hover over any bar</strong> for exact stats.
+                                </p>
+                            </div>
+
+                            <div class="freq-source-controls">
+                                <div class="source-pill-group" role="group" aria-label="Frequency analysis text source">
+                                    <button type="button" class="source-pill active" data-source="output" id="freq-src-output">Output Text</button>
+                                    <button type="button" class="source-pill" data-source="input" id="freq-src-input">Input Text</button>
+                                    <button type="button" class="source-pill" data-source="cracker" id="freq-src-cracker">Cracker Input</button>
+                                </div>
+                                <button type="button" class="action-btn btn-accent" id="btn-align-peak-e" title="Assume the tallest bar represents 'E' and test that Caesar shift">
+                                    <i class="fa-solid fa-crosshairs"></i> Guess Shift (Peak &rarr; E)
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="freq-chart-container">
+                            <canvas id="freq-chart-canvas" width="1000" height="340"></canvas>
+                            <div id="freq-tooltip" class="freq-tooltip hidden"></div>
+                        </div>
+
+                        <div class="freq-metrics-grid" id="freq-metrics-grid">
+                            <div class="metric-card">
+                                <span class="metric-num" id="metric-total-letters">0</span>
+                                <span class="metric-desc">Total Alphabetic Characters</span>
+                            </div>
+                            <div class="metric-card">
+                                <span class="metric-num" id="metric-top-letter">-</span>
+                                <span class="metric-desc">Most Frequent Letter</span>
+                            </div>
+                            <div class="metric-card">
+                                <span class="metric-num" id="metric-ioc">-</span>
+                                <span class="metric-desc" id="metric-ioc-desc">Index of Coincidence (English &approx; 0.066)</span>
+                            </div>
+                            <div class="metric-card">
+                                <span class="metric-num" id="metric-top5">-</span>
+                                <span class="metric-desc">Top 5 Observed (English: E, T, A, O, I)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="tab-docs" class="tab-pane" role="tabpanel">
+                <div class="docs-grid">
+                    <div class="card glass-panel doc-card interactive-playground-card">
+                        <div class="doc-badge"><i class="fa-solid fa-flask"></i> Interactive Playground</div>
+                        <h3>Try the Math Live</h3>
+                        <p>Pick any letter and shift to see the exact modular arithmetic step-by-step.</p>
+                        <div class="playground-controls">
+                            <div class="pg-field">
+                                <label for="pg-letter">Letter (x)</label>
+                                <select id="pg-letter" class="form-control"></select>
+                            </div>
+                            <div class="pg-field">
+                                <label for="pg-shift">Shift (n)</label>
+                                <input type="number" id="pg-shift" class="form-control" min="1" max="25" value="3">
+                            </div>
+                            <div class="pg-field">
+                                <label for="pg-mode">Action</label>
+                                <select id="pg-mode" class="form-control">
+                                    <option value="encrypt">Encrypt (+)</option>
+                                    <option value="decrypt">Decrypt (-)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="formula-box pg-result-box" id="pg-result-box">
+                            <div class="formula-line" id="pg-step-1">A = 0, Shift = +3</div>
+                            <div class="formula-line" id="pg-step-2">(0 + 3) mod 26 = 3 &rarr; <strong>D</strong></div>
+                        </div>
+                        <button type="button" class="action-btn btn-accent" id="pg-apply-workstation">
+                            <i class="fa-solid fa-play"></i> Apply Shift +3 in Workstation
+                        </button>
+                    </div>
+
+                    <div class="card glass-panel doc-card">
+                        <div class="doc-badge"><i class="fa-solid fa-scroll"></i> Classical Cryptography</div>
+                        <h3>The Caesar Cipher</h3>
+                        <p>A monoalphabetic substitution cipher used by Julius Caesar to protect military messages. Each letter shifts by a fixed number of positions down the alphabet.</p>
+                        <div class="formula-box">
+                            <div class="formula-line">Encryption: <code>E<sub>n</sub>(x) = (x + n) mod 26</code></div>
+                            <div class="formula-line">Decryption: <code>D<sub>n</sub>(x) = (x - n) mod 26</code></div>
+                        </div>
+                        <p><strong>Other Included Ciphers:</strong> <strong>ROT13</strong> (always shifts by 13, self-reversing), <strong>Atbash</strong> (mirrors A&harr;Z), and <strong>Vigen&egrave;re</strong> (uses a repeating keyword for stronger secrecy).</p>
+                    </div>
+
+                    <div class="card glass-panel doc-card">
+                        <div class="doc-badge"><i class="fa-solid fa-microchip"></i> Cryptanalysis</div>
+                        <h3>Chi-Squared (&chi;&sup2;) Cracking</h3>
+                        <p>Because a Caesar cipher never changes letter frequencies (only relabels them), statistical analysis can break it in milliseconds without knowing the key.</p>
+                        <div class="formula-box">
+                            <div class="formula-line"><code>&chi;&sup2; = &sum; [ (O<sub>i</sub> - E<sub>i</sub>)&sup2; / E<sub>i</sub> ]</code></div>
+                        </div>
+                        <p>Lower &chi;&sup2; means the candidate's letter pattern closely matches natural English, combined with dictionary word bonuses.</p>
+                    </div>
+
+                    <div class="card glass-panel doc-card">
+                        <div class="doc-badge"><i class="fa-solid fa-terminal"></i> CLI Mode</div>
+                        <h3>Terminal Usage</h3>
+                        <p>Run operations directly from your terminal without launching the web interface:</p>
+                        <div class="cli-code-block">
+                            <code>python CaesarCipher.py --cli -e -k 7 -m "Hello World"</code><br><br>
+                            <code>python CaesarCipher.py --cli -d -k 7 -m "Olssv Dvysk"</code><br><br>
+                            <code>python CaesarCipher.py --cli -c -m "Olssv Dvysk"</code>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer class="app-footer">
+            <p>CaesarCipher &bull; Built with Flask &amp; Vanilla JavaScript &bull; <span class="footer-shortcut-hint">Tip: Press <kbd>Ctrl</kbd>+<kbd>Enter</kbd> in Cracker to analyze</span></p>
+        </footer>
+    </div>
+
+    <div id="help-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="help-modal-title">
+        <div class="modal-card glass-panel">
+            <div class="modal-header">
+                <h2 id="help-modal-title"><i class="fa-solid fa-compass"></i> How to Use CaesarCipher</h2>
+                <button type="button" class="tip-close-btn" id="btn-close-help" aria-label="Close guide">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="help-steps">
+                    <div class="help-step">
+                        <div class="help-step-num">1</div>
+                        <div>
+                            <h4>Choose Encrypt or Decrypt</h4>
+                            <p>Pick an algorithm (Caesar, ROT13, Atbash, or Vigen&egrave;re), then drag the <strong>Interactive Cipher Disk</strong> or move the slider to pick your secret key.</p>
+                        </div>
+                    </div>
+                    <div class="help-step">
+                        <div class="help-step-num">2</div>
+                        <div>
+                            <h4>Type, Paste, or Drop a File</h4>
+                            <p>Your text updates instantaneously with 0ms lag. Toggle <strong>Step-by-Step</strong> or hover the <strong>Live Alphabet Map</strong> to see how every letter transforms.</p>
+                        </div>
+                    </div>
+                    <div class="help-step">
+                        <div class="help-step-num">3</div>
+                        <div>
+                            <h4>Share or Auto-Crack</h4>
+                            <p>Click <strong>Share</strong> to copy a link containing your encrypted message, or paste any unknown Caesar code and click <strong>Auto-Crack</strong> to break it automatically.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="shortcuts-box">
+                    <h4><i class="fa-solid fa-keyboard"></i> Handy Shortcuts</h4>
+                    <div class="shortcut-grid">
+                        <div><kbd>Alt</kbd> + <kbd>1..4</kbd> Switch tabs</div>
+                        <div><kbd>Alt</kbd> + <kbd>S</kbd> Swap Input &harr; Output</div>
+                        <div><kbd>Ctrl</kbd> + <kbd>Enter</kbd> Run Smart Cracker</div>
+                        <div><kbd>Esc</kbd> Close dialogs</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast-container" class="toast-container"></div>
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
