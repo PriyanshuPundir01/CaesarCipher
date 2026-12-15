@@ -15,6 +15,7 @@
 [![Cryptanalysis](https://img.shields.io/badge/Engine-Chi--Squared_%CF%87%C2%B2-6366f1?style=for-the-badge&logo=affinitydesigner&logoColor=ffffff)](#04-cryptanalysis--cipher-logic)
 [![Hardened](https://img.shields.io/badge/Security-CSP_%2B_Rate_Limit-f59e0b?style=for-the-badge&logo=shield&logoColor=0a0c10)](#08-security-architecture)
 [![Tests](https://img.shields.io/badge/Unit_Tests-15%2F15_Passing-10b981?style=for-the-badge&logo=checkmarx&logoColor=0a0c10)](#06-quick-start)
+[![License: MIT](https://img.shields.io/badge/License-MIT-a78bfa?style=for-the-badge&logo=open-source-initiative&logoColor=0a0c10)](LICENSE)
 
 <br/>
 
@@ -259,8 +260,15 @@ CaesarCipher/
 ├── .env.example           # Environment configuration template
 ├── .gitignore             # Excludes .env, caches, and local artifacts
 ├── requirements.txt       # Python dependencies
+├── LICENSE                # MIT License
 └── screenshot.png         # Studio preview screenshot
 ```
+
+---
+
+<h2 id="10-license" style="font-family: 'Bookman Old Style', 'URW Bookman', 'Georgia', serif; color: #06b6d4;">📜 10. License</h2>
+
+Distributed under the **[MIT License](LICENSE)**. See `LICENSE` for full terms.
 
 <div align="center">
 
