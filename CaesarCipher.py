@@ -42,14 +42,40 @@ def _env_bool(name: str, default: bool = False) -> bool:
     return default if val is None else val.strip().lower() in {'1', 'true', 'yes', 'on'}
 
 
+def _resolve_secret_key() -> str:
+    raw = (os.environ.get('SECRET_KEY') or '').strip()
+    if raw and raw != 'replace-with-a-random-64-char-hex-string' and len(raw) >= 16:
+        return raw
+    if raw:
+        print("Warning: Ignoring weak/placeholder SECRET_KEY; generated ephemeral key.", file=sys.stderr)
+    return secrets.token_hex(32)
+
+
+def _parse_port(default: int = 5000) -> int:
+    raw = os.environ.get('FLASK_PORT')
+    if raw is None or not raw.strip():
+        return default
+    try:
+        port = int(raw)
+        if 1 <= port <= 65535:
+            return port
+    except ValueError:
+        pass
+    print(f"Warning: Invalid FLASK_PORT '{raw}'; falling back to {default}.", file=sys.stderr)
+    return default
+
+
 def _parse_cors_origins() -> list[str]:
-    origins = [o.strip() for o in os.environ.get('CORS_ORIGINS', '').split(',') if o.strip() and o.strip() != '*']
+    origins = [
+        o.strip() for o in os.environ.get('CORS_ORIGINS', '').split(',')
+        if o.strip() and o.strip() != '*' and o.strip().startswith(('http://', 'https://'))
+    ]
     return origins or DEFAULT_CORS_ORIGINS
 
 
 app = Flask(__name__, template_folder=os.path.join(BASE_DIR, 'templates'), static_folder=os.path.join(BASE_DIR, 'static'))
 app.config.update(
-    SECRET_KEY=os.environ.get('SECRET_KEY') or secrets.token_hex(32),
+    SECRET_KEY=_resolve_secret_key(),
     DEBUG=False,
     PROPAGATE_EXCEPTIONS=False,
     MAX_CONTENT_LENGTH=256 * 1024,
@@ -255,11 +281,10 @@ if __name__ == '__main__':
     if len(sys.argv) > 1 and run_cli():
         sys.exit(0)
 
-    host = os.environ.get('FLASK_HOST', '127.0.0.1')
-    try:
-        port = int(os.environ.get('FLASK_PORT', '5000'))
-    except ValueError:
-        port = 5000
+    host = (os.environ.get('FLASK_HOST') or '127.0.0.1').strip()
+    if not host or any(ch.isspace() for ch in host):
+        host = '127.0.0.1'
+    port = _parse_port(5000)
 
     print("=" * 60 + f"\nStarting Caesar Cipher Studio at: http://{host}:{port}\n" + "=" * 60)
     if not _env_bool('NO_BROWSER', False):

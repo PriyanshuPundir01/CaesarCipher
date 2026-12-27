@@ -91,7 +91,7 @@ function initElements() {
         stepBreakdownInfo: 'step-breakdown-info', stepBreakdownChips: 'step-breakdown-chips',
         btnDownload: 'btn-download', fileUpload: 'file-upload', btnQuickCrack: 'btn-quick-crack',
         wheelCanvas: 'cipher-wheel-canvas', wheelMappingPreview: 'wheel-mapping-preview',
-        wheelHelperText: 'wheel-helper-text', historyList: 'history-list', btnSaveSnapshot: 'btn-save-snapshot',
+        historyList: 'history-list', btnSaveSnapshot: 'btn-save-snapshot',
         btnClearHistory: 'btn-clear-history', freqChartCanvas: 'freq-chart-canvas', freqTooltip: 'freq-tooltip',
         btnAlignPeakE: 'btn-align-peak-e', crackerInput: 'cracker-input', btnCrackerPaste: 'btn-cracker-paste',
         btnCrackerClear: 'btn-cracker-clear', crackerShiftDigits: 'cracker-shift-digits',
@@ -677,14 +677,19 @@ const highlightCommonWordsHtml = (text) => text.split(/(\b[a-zA-Z]+\b)/).map(par
 function renderCrackerResults(candidates) {
     if (!candidates?.length) return;
     const top = candidates[0];
+    const topShift = sanitizeShift(top.shift);
+    const topConf = Number.isFinite(Number(top.confidence)) ? Math.max(0, Math.min(100, Number(top.confidence))) : 0;
+    const topChi = Number.isFinite(Number(top.chi2)) ? Number(top.chi2) : 0;
+    const topText = sanitizeText(top.text);
+    const topWords = Number.isFinite(Number(top.word_count)) ? Number(top.word_count) : undefined;
     elements.topMatchBanner?.classList.remove('hidden');
-    if (elements.topShiftVal) elements.topShiftVal.textContent = `Shift +${top.shift}`;
-    if (elements.topConfidenceVal) elements.topConfidenceVal.textContent = `${top.confidence}%`;
-    if (elements.topChiVal) elements.topChiVal.textContent = top.chi2;
-    if (elements.topWordsVal) elements.topWordsVal.textContent = top.word_count !== undefined ? `${top.word_count} words` : 'Matched';
-    if (elements.topDecryptedText) elements.topDecryptedText.innerHTML = highlightCommonWordsHtml(top.text);
-    if (elements.btnApplyBest) elements.btnApplyBest.onclick = () => openCrackedInWorkstation(top.shift, state.lastCrackerText || top.text);
-    if (elements.btnCopyBest) elements.btnCopyBest.onclick = () => copyToClipboard(top.text, 'Top decrypted plaintext copied!');
+    if (elements.topShiftVal) elements.topShiftVal.textContent = `Shift +${topShift}`;
+    if (elements.topConfidenceVal) elements.topConfidenceVal.textContent = `${topConf}%`;
+    if (elements.topChiVal) elements.topChiVal.textContent = topChi;
+    if (elements.topWordsVal) elements.topWordsVal.textContent = topWords !== undefined ? `${topWords} words` : 'Matched';
+    if (elements.topDecryptedText) elements.topDecryptedText.innerHTML = highlightCommonWordsHtml(topText);
+    if (elements.btnApplyBest) elements.btnApplyBest.onclick = () => openCrackedInWorkstation(topShift, state.lastCrackerText || topText);
+    if (elements.btnCopyBest) elements.btnCopyBest.onclick = () => copyToClipboard(topText, 'Top decrypted plaintext copied!');
     renderCandidateRows(candidates);
 }
 
@@ -948,10 +953,10 @@ function initializeEvents() {
 
     elements.tabs.forEach(btn => on(btn, 'click', () => switchTab(btn.getAttribute('data-tab'))));
     on(elements.inputText, 'input', executeTransform);
-    on(elements.cipherTypeSelect, 'change', (e) => { state.cipherType = e.target.value; executeTransform(); });
+    on(elements.cipherTypeSelect, 'change', (e) => { state.cipherType = sanitizeCipherType(e.target.value); executeTransform(); });
     on(elements.btnModeEncrypt, 'click', () => { setMode('encrypt'); executeTransform(); });
     on(elements.btnModeDecrypt, 'click', () => { setMode('decrypt'); executeTransform(); });
-    on(elements.shiftSlider, 'input', (e) => { state.shift = parseInt(e.target.value, 10); executeTransform(); });
+    on(elements.shiftSlider, 'input', (e) => { state.shift = sanitizeShift(e.target.value); executeTransform(); });
     on(elements.btnShiftMinus, 'click', () => { if (state.shift > 1) { state.shift--; executeTransform(); } });
     on(elements.btnShiftPlus, 'click', () => { if (state.shift < 25) { state.shift++; executeTransform(); } });
     on(elements.btnRandomShift, 'click', () => {
@@ -963,7 +968,7 @@ function initializeEvents() {
     });
 
     elements.quickChips.forEach(chip => on(chip, 'click', () => { state.shift = parseInt(chip.getAttribute('data-shift'), 10); executeTransform(); }));
-    on(elements.vigenereKeyInput, 'input', (e) => { state.vigenereKey = e.target.value || 'A'; executeTransform(); });
+    on(elements.vigenereKeyInput, 'input', (e) => { state.vigenereKey = sanitizeText(e.target.value, MAX_KEY_LENGTH) || 'A'; executeTransform(); });
     elements.quickVkeyChips.forEach(chip => on(chip, 'click', () => {
         state.vigenereKey = chip.getAttribute('data-vkey');
         if (elements.vigenereKeyInput) elements.vigenereKeyInput.value = state.vigenereKey;
@@ -1066,7 +1071,8 @@ function initializeEvents() {
     });
 
     elements.freqSourcePills.forEach(pill => on(pill, 'click', () => {
-        state.freqSource = pill.getAttribute('data-source');
+        const src = pill.getAttribute('data-source');
+        if (src === 'input' || src === 'output' || src === 'cracker') state.freqSource = src;
         elements.freqSourcePills.forEach(p => p.classList.toggle('active', p === pill));
         renderFrequencyChart();
     }));

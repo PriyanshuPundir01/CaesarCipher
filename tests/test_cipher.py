@@ -172,6 +172,22 @@ class TestAppSecurityAndAPI(unittest.TestCase):
             statuses.append(r.status_code)
         self.assertIn(429, statuses)
 
+    def test_env_validation_helpers(self):
+        import os
+        from unittest.mock import patch
+        from CaesarCipher import _resolve_secret_key, _parse_port
+
+        with patch.dict(os.environ, {'SECRET_KEY': 'replace-with-a-random-64-char-hex-string'}):
+            key = _resolve_secret_key()
+            self.assertNotEqual(key, 'replace-with-a-random-64-char-hex-string')
+            self.assertGreaterEqual(len(key), 32)
+
+        with patch.dict(os.environ, {'FLASK_PORT': '99999'}):
+            self.assertEqual(_parse_port(5000), 5000)
+
+        with patch.dict(os.environ, {'FLASK_PORT': '8080'}):
+            self.assertEqual(_parse_port(5000), 8080)
+
 
 if __name__ == '__main__':
     unittest.main()
