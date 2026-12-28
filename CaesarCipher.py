@@ -70,7 +70,14 @@ def _parse_cors_origins() -> list[str]:
         o.strip() for o in os.environ.get('CORS_ORIGINS', '').split(',')
         if o.strip() and o.strip() != '*' and o.strip().startswith(('http://', 'https://'))
     ]
-    return origins or DEFAULT_CORS_ORIGINS
+    if origins:
+        return origins
+    vercel_origins = [
+        f"https://{os.environ[var].strip()}"
+        for var in ('VERCEL_URL', 'VERCEL_BRANCH_URL', 'VERCEL_PROJECT_PRODUCTION_URL')
+        if os.environ.get(var, '').strip()
+    ]
+    return DEFAULT_CORS_ORIGINS + vercel_origins
 
 
 app = Flask(__name__, template_folder=os.path.join(BASE_DIR, 'templates'), static_folder=os.path.join(BASE_DIR, 'static'))
