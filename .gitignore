@@ -5,9 +5,7 @@ __pycache__/
 *.py[cod]
 *$py.class
 .pytest_cache/
-.vercel/
+.vercel
 .venv/
 venv/
 *.log
-
-.vercel
